@@ -1,21 +1,16 @@
-import { useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import {
   ArrowUpRight,
-  BriefcaseBusiness,
-  CheckCircle2,
   ChevronLeft,
   ChevronRight,
-  Database,
   Globe2,
   Mail,
   MapPin,
+  Menu,
   MessageCircle,
-  MonitorSmartphone,
   Phone,
-  Rocket,
-  ServerCog,
   ShieldCheck,
-  Smartphone,
+  X,
 } from 'lucide-react';
 
 const playStoreUrl = 'https://play.google.com/store/apps/details?id=com.jaybi.app&hl=fr';
@@ -23,6 +18,20 @@ const bEntertainedUrl = 'https://bentertained.dk/';
 const email = 'jom006@gmail.com';
 const internationalPhone = '+212611503550';
 const displayPhone = '+212 611 503 550';
+
+const navLinks = [
+  { href: '#services', label: 'Services' },
+  { href: '#projects', label: 'Projects' },
+  { href: '#websites', label: 'Websites' },
+  { href: '#footprint', label: 'Footprint' },
+];
+
+const proofPoints = [
+  { title: 'Jaybi on Google Play', detail: 'Android finance app · 100+ downloads' },
+  { title: 'B Entertained', detail: '180+ venues · 5,000+ happy customers' },
+  { title: '7+ Artist Websites', detail: 'Danish booking & showcase platforms' },
+  { title: 'Since 2010', detail: 'PHP, Laravel, React & React Native' },
+];
 
 const jaybiScreenshots = [
   {
@@ -57,22 +66,22 @@ const jaybiScreenshots = [
 
 const services = [
   {
-    icon: ServerCog,
+    num: '01',
     title: 'PHP and Laravel platforms',
     text: 'Business applications, admin workflows, booking logic, API integrations and secure data handling.',
   },
   {
-    icon: MonitorSmartphone,
+    num: '02',
     title: 'React web interfaces',
     text: 'Responsive dashboards and corporate websites with focused user journeys and maintainable components.',
   },
   {
-    icon: Smartphone,
+    num: '03',
     title: 'React Native mobile apps',
     text: 'Android-first mobile experiences with practical features, local storage flows and store-ready presentation.',
   },
   {
-    icon: Database,
+    num: '04',
     title: 'Operational systems',
     text: 'Database-backed tools, reporting views and finance-aware workflows shaped by real business constraints.',
   },
@@ -99,36 +108,27 @@ const stackGroups = [
 
 const projects = [
   {
-    label: 'Android finance app',
+    meta: ['Android finance app', 'Developer: STATI Jalal', '100+ downloads', 'PEGI 3', 'Updated May 10, 2026'],
     title: 'Jaybi',
     description:
       'A simple and intuitive finance app for tracking daily expenses, understanding spending habits and managing money with less friction.',
-    facts: ['Developer: STATI Jalal', '100+ downloads', 'PEGI 3', 'Updated May 10, 2026'],
-    links: [
-      {
-        href: playStoreUrl,
-        label: 'Open on Google Play',
-      },
-    ],
+    href: playStoreUrl,
+    ctaLabel: 'Open on Google Play',
   },
   {
-    label: 'Web platform',
+    meta: ['Web platform', '180+ venues', '100+ artists', '5,000+ happy customers'],
     title: 'B Entertained',
     description:
       'A Danish booking and production website for artists, venues and live entertainment, built around discovery, trust and conversion.',
-    facts: ['Booking and production business', '180+ venues', '100+ artists', '5000+ happy customers'],
-    links: [
-      {
-        href: bEntertainedUrl,
-        label: 'Visit website',
-      },
-    ],
+    href: bEntertainedUrl,
+    ctaLabel: 'Visit website',
   },
 ];
 
 const builtWebsites = [
   {
     title: 'Peter Werner',
+    subtitle: 'Performer showcase and direct event booking website designed for clarity, credibility and fast inquiries.',
     href: 'https://peterwerner.dk/',
     image: '/assets/website-peterwerner.jpg',
   },
@@ -252,6 +252,23 @@ const personalLinks = [
   },
 ];
 
+function MetaLine({ items }) {
+  return (
+    <div className="meta-line">
+      {items.map((item, idx) => (
+        <Fragment key={item}>
+          {idx > 0 && (
+            <span className="meta-sep" aria-hidden="true">
+              ·
+            </span>
+          )}
+          <span>{item}</span>
+        </Fragment>
+      ))}
+    </div>
+  );
+}
+
 function ExternalLink({ href, children, className = 'inline-link' }) {
   return (
     <a className={className} href={href} target="_blank" rel="noreferrer">
@@ -286,7 +303,7 @@ function JaybiCarousel() {
           onClick={showPrevious}
           aria-label="Previous Jaybi screenshot"
         >
-          <ChevronLeft size={22} aria-hidden="true" />
+          <ChevronLeft size={20} aria-hidden="true" />
         </button>
         <div className="carousel-phone">
           <img src={activeScreen.src} alt={activeScreen.alt} />
@@ -297,7 +314,7 @@ function JaybiCarousel() {
           onClick={showNext}
           aria-label="Next Jaybi screenshot"
         >
-          <ChevronRight size={22} aria-hidden="true" />
+          <ChevronRight size={20} aria-hidden="true" />
         </button>
         <span className="carousel-count" aria-live="polite">
           {String(activeIndex + 1).padStart(2, '0')} / {String(jaybiScreenshots.length).padStart(2, '0')}
@@ -323,306 +340,450 @@ function JaybiCarousel() {
 }
 
 function App() {
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [lightboxIndex, setLightboxIndex] = useState(null);
+
+  const featuredWebsite = builtWebsites[0];
+  const gridWebsites = builtWebsites.slice(1);
+  const activeWebsite = lightboxIndex !== null ? builtWebsites[lightboxIndex] : null;
+
+  useEffect(() => {
+    if (lightboxIndex === null) return undefined;
+
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        setLightboxIndex(null);
+      } else if (event.key === 'ArrowLeft') {
+        setLightboxIndex((prev) => (prev === 0 ? builtWebsites.length - 1 : prev - 1));
+      } else if (event.key === 'ArrowRight') {
+        setLightboxIndex((prev) => (prev === builtWebsites.length - 1 ? 0 : prev + 1));
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [lightboxIndex]);
+
   return (
-    <main>
+    <div id="top">
       <header className="site-header" aria-label="Primary navigation">
-        <a className="brand" href="#top" aria-label="Jalal Stati home">
-          <span className="brand-mark">JS</span>
-          <span>Jalal Stati</span>
-        </a>
-        <nav>
-          <a href="#services">Services</a>
-          <a href="#projects">Projects</a>
-          <a href="#websites">Websites</a>
-          <a href="#footprint">Footprint</a>
-          <a href="#links">Links</a>
-          <a href="#contact">Contact</a>
+        <div className="header-inner">
+          <a className="brand" href="#top" aria-label="Jalal Stati home">
+            <span className="brand-mark" aria-hidden="true">
+              JS
+            </span>
+            <span>Jalal Stati</span>
+          </a>
+
+          <nav className="site-nav">
+            {navLinks.map((link) => (
+              <a key={link.href} href={link.href}>
+                {link.label}
+              </a>
+            ))}
+          </nav>
+
+          <div className="header-actions">
+            <a className="header-cta" href="#contact">
+              Get in touch
+            </a>
+            <button
+              type="button"
+              className="mobile-menu-btn"
+              onClick={() => setMobileMenuOpen((open) => !open)}
+              aria-expanded={mobileMenuOpen}
+              aria-controls="mobile-nav-drawer"
+              aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            >
+              {mobileMenuOpen ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />}
+            </button>
+          </div>
+        </div>
+
+        <nav id="mobile-nav-drawer" className={`mobile-nav ${mobileMenuOpen ? 'open' : ''}`} aria-label="Mobile navigation">
+          {navLinks.map((link) => (
+            <a key={link.href} href={link.href} onClick={() => setMobileMenuOpen(false)}>
+              {link.label}
+            </a>
+          ))}
+          <a href="#contact" onClick={() => setMobileMenuOpen(false)}>
+            Contact
+          </a>
         </nav>
       </header>
 
-      <section id="top" className="hero section-band">
-        <div className="hero-copy">
-          <div className="profile-lockup">
-            <div className="profile-photo-shell">
-              <img className="profile-photo" src="/assets/jalal-stati-headshot.jpeg" alt="Jalal Stati portrait" />
-              <span className="profile-initials" aria-hidden="true">
-                JS
-              </span>
-            </div>
-            <div className="profile-nameplate">
-              <strong>Jalal Stati</strong>
-              <span>Full stack developer</span>
-            </div>
-            <ul className="profile-stack" aria-label="Primary technologies">
-              <li>PHP</li>
-              <li>Laravel</li>
-              <li>React</li>
-              <li>React Native</li>
-            </ul>
-          </div>
-          <p className="eyebrow">PHP, Laravel, React and React Native developer</p>
-          <h1>Corporate web and mobile software built around practical business outcomes.</h1>
-          <p className="lead">
-            I build reliable web platforms, operational tools and Android applications, combining backend delivery with
-            clean React interfaces and mobile-first thinking.
-          </p>
-          <div className="hero-actions" aria-label="Contact actions">
-            <a className="button primary" href={`mailto:${email}`}>
-              <Mail size={18} aria-hidden="true" />
-              Email Jalal
-            </a>
-            <a className="button secondary" href="#projects">
-              <BriefcaseBusiness size={18} aria-hidden="true" />
-              View Work
-            </a>
-          </div>
-          <ul className="trust-list" aria-label="Key capabilities">
-            <li>
-              <CheckCircle2 size={18} aria-hidden="true" />
-              Business systems
-            </li>
-            <li>
-              <CheckCircle2 size={18} aria-hidden="true" />
-              Android apps
-            </li>
-            <li>
-              <CheckCircle2 size={18} aria-hidden="true" />
-              Finance-aware workflows
-            </li>
-          </ul>
-        </div>
+      <main>
+        <section className="hero-band">
+          <div className="container">
+            <div className="hero-grid">
+              <div className="hero-copy">
+                <div className="hero-author">
+                  <img className="hero-avatar" src="/assets/jalal-stati-headshot.jpeg" alt="Jalal Stati portrait" />
+                  <div className="hero-author-meta">
+                    <span className="hero-author-name">Jalal Stati</span>
+                    <span className="hero-author-role">Full-Stack Web &amp; Mobile Developer</span>
+                  </div>
+                </div>
 
-        <div className="hero-visual" aria-label="Jaybi app preview">
-          <div className="phone-frame">
-            <img src="/assets/jaybi-screen-1.jpg" alt="Jaybi Android app interface preview" />
-          </div>
-          <div className="proof-strip" aria-label="Portfolio proof points">
-            <div>
-              <strong>Jaybi</strong>
-              <span>Android finance app</span>
-            </div>
-            <div>
-              <strong>B Entertained</strong>
-              <span>Danish booking website</span>
-            </div>
-          </div>
-        </div>
-      </section>
+                <p className="kicker">PHP, Laravel, React and React Native</p>
+                <h1>Corporate web and mobile software built around practical business outcomes.</h1>
+                <p className="hero-lead">
+                  I build reliable web platforms, operational tools and Android applications, combining backend delivery
+                  with clean React interfaces and mobile-first thinking.
+                </p>
 
-      <section className="intro section-band">
-        <div className="section-heading compact">
-          <p className="eyebrow">Profile</p>
-          <h2>Developer with a practical finance and operations mindset.</h2>
-        </div>
-        <p>
-          My public footprint connects software delivery with finance, accounting, teaching and community support. That
-          combination is useful for companies that need software to fit how real teams, customers and back-office
-          processes actually work.
-        </p>
-      </section>
+                <div className="hero-actions" aria-label="Primary actions">
+                  <a className="btn-primary" href={`mailto:${email}`}>
+                    <Mail size={18} aria-hidden="true" />
+                    <span>Email Jalal</span>
+                  </a>
+                  <a className="btn-secondary" href="#projects">
+                    <span>View selected work</span>
+                  </a>
+                </div>
 
-      <section id="services" className="section-band">
-        <div className="section-heading">
-          <p className="eyebrow">Services</p>
-          <h2>Focused delivery across backend, frontend and mobile.</h2>
-        </div>
-        <div className="services-grid">
-          {services.map((service) => {
-            const Icon = service.icon;
-            return (
-              <article className="service-card" key={service.title}>
-                <Icon size={28} aria-hidden="true" />
-                <h3>{service.title}</h3>
-                <p>{service.text}</p>
-              </article>
-            );
-          })}
-        </div>
-      </section>
-
-      <section className="stack section-band">
-        <div className="section-heading">
-          <p className="eyebrow">Technology</p>
-          <h2>A stack designed for maintainable business delivery.</h2>
-        </div>
-        <div className="stack-grid">
-          {stackGroups.map((group) => (
-            <article className="stack-card" key={group.title}>
-              <h3>{group.title}</h3>
-              <ul>
-                {group.items.map((item) => (
-                  <li key={item}>{item}</li>
-                ))}
-              </ul>
-            </article>
-          ))}
-        </div>
-      </section>
-
-      <section id="projects" className="projects section-band">
-        <div className="section-heading">
-          <p className="eyebrow">Featured work</p>
-          <h2>Selected public projects and product proof.</h2>
-        </div>
-
-        <article className="featured-project">
-          <div className="project-copy">
-            <span className="project-label">{projects[0].label}</span>
-            <h3>{projects[0].title}</h3>
-            <p>{projects[0].description}</p>
-            <div className="fact-row" aria-label="Jaybi facts">
-              {projects[0].facts.map((fact) => (
-                <span key={fact}>{fact}</span>
-              ))}
-            </div>
-            <ExternalLink href={projects[0].links[0].href} className="button link-button">
-              {projects[0].links[0].label}
-            </ExternalLink>
-          </div>
-          <JaybiCarousel />
-        </article>
-
-        <article className="project-card wide">
-          <div>
-            <span className="project-label">{projects[1].label}</span>
-            <h3>{projects[1].title}</h3>
-            <p>{projects[1].description}</p>
-            <div className="fact-row" aria-label="B Entertained facts">
-              {projects[1].facts.map((fact) => (
-                <span key={fact}>{fact}</span>
-              ))}
-            </div>
-          </div>
-          <ExternalLink href={projects[1].links[0].href} className="button secondary project-button">
-            {projects[1].links[0].label}
-          </ExternalLink>
-        </article>
-      </section>
-
-      <section id="websites" className="websites section-band">
-        <div className="section-heading">
-          <p className="eyebrow">Selected websites</p>
-          <h2>Danish artist and entertainment websites I made.</h2>
-          <p>
-            I created these public websites for performers and entertainment brands, combining visual presentation,
-            event discovery and booking-focused user journeys.
-          </p>
-        </div>
-
-        <div className="website-grid">
-          {builtWebsites.map((site) => (
-            <article className="website-card" key={site.title}>
-              <img src={site.image} alt={`${site.title} website screenshot`} loading="lazy" />
-              <div className="website-card-body">
-                <h3>{site.title}</h3>
-                <ExternalLink href={site.href}>Visit website</ExternalLink>
+                <MetaLine items={['Business systems', 'Android apps', 'Finance-aware workflows']} />
               </div>
-            </article>
-          ))}
-        </div>
-      </section>
 
-      <section id="footprint" className="section-band">
-        <div className="section-heading">
-          <p className="eyebrow">Public footprint</p>
-          <h2>Long-running technical activity across web, education and automation.</h2>
-        </div>
-        <div className="timeline">
-          {footprint.map((item) => (
-            <article className="timeline-item" key={`${item.year}-${item.title}`}>
-              <span>{item.year}</span>
+              <div className="hero-visual" aria-label="Jaybi app preview">
+                <div className="hero-stage">
+                  <div className="phone-frame">
+                    <img src="/assets/jaybi-screen-1.jpg" alt="Jaybi Android app interface preview" />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="proof-bar" aria-label="Portfolio highlights">
+              {proofPoints.map((item) => (
+                <div className="proof-item" key={item.title}>
+                  <strong>{item.title}</strong>
+                  <span>{item.detail}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section id="services" className="capabilities-band section-band">
+          <div className="container">
+            <div className="capabilities-intro">
               <div>
-                <h3>{item.title}</h3>
-                <p>{item.text}</p>
-                <ExternalLink href={item.href}>View source</ExternalLink>
+                <p className="kicker">Profile &amp; Capabilities</p>
+                <h2>Developer with a practical finance and operations mindset.</h2>
+              </div>
+              <p>
+                My public footprint connects software delivery with finance, accounting, teaching and community support.
+                That combination is useful for companies that need software to fit how real teams, customers and
+                back-office processes actually work.
+              </p>
+            </div>
+
+            <div className="services-editorial">
+              {services.map((service) => (
+                <article className="service-row" key={service.num}>
+                  <span className="service-num">{service.num}</span>
+                  <div>
+                    <h3>{service.title}</h3>
+                    <p>{service.text}</p>
+                  </div>
+                </article>
+              ))}
+            </div>
+
+            <div className="stack-matrix">
+              <div className="stack-header">
+                <h3>Technology Stack</h3>
+                <span>Maintainable tooling across backend, web, mobile and launch</span>
+              </div>
+              <div className="stack-columns">
+                {stackGroups.map((group) => (
+                  <div className="stack-col" key={group.title}>
+                    <h4>{group.title}</h4>
+                    <ul>
+                      {group.items.map((item) => (
+                        <li key={item}>{item}</li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="projects" className="projects-band section-band">
+          <div className="container">
+            <div className="section-heading">
+              <p className="kicker">Featured Work</p>
+              <h2>Selected public projects and product proof.</h2>
+            </div>
+
+            <article className="featured-jaybi">
+              <div className="project-copy">
+                <MetaLine items={projects[0].meta} />
+                <h3>{projects[0].title}</h3>
+                <p>{projects[0].description}</p>
+                <ExternalLink href={projects[0].href} className="btn-primary">
+                  {projects[0].ctaLabel}
+                </ExternalLink>
+              </div>
+              <JaybiCarousel />
+            </article>
+
+            <article className="project-secondary">
+              <div className="project-copy">
+                <MetaLine items={projects[1].meta} />
+                <h3>{projects[1].title}</h3>
+                <p>{projects[1].description}</p>
+              </div>
+              <ExternalLink href={projects[1].href} className="btn-secondary">
+                {projects[1].ctaLabel}
+              </ExternalLink>
+            </article>
+          </div>
+        </section>
+
+        <section id="websites" className="websites-band section-band">
+          <div className="container">
+            <div className="section-heading">
+              <p className="kicker">Selected Websites</p>
+              <h2>Danish artist and entertainment websites I made.</h2>
+              <p>
+                I created these public websites for performers and entertainment brands, combining visual presentation,
+                event discovery and booking-focused user journeys. Click any preview to inspect full-size.
+              </p>
+            </div>
+
+            <article className="website-featured">
+              <div className="website-featured-media">
+                <button
+                  type="button"
+                  className="website-thumb-btn"
+                  onClick={() => setLightboxIndex(0)}
+                  aria-label={`Inspect ${featuredWebsite.title} website screenshot`}
+                >
+                  <img src={featuredWebsite.image} alt={`${featuredWebsite.title} website screenshot`} loading="lazy" />
+                </button>
+              </div>
+              <div className="website-featured-info">
+                <MetaLine items={['Featured website', 'Entertainment & booking']} />
+                <h3>{featuredWebsite.title}</h3>
+                <p>{featuredWebsite.subtitle}</p>
+                <ExternalLink href={featuredWebsite.href} className="btn-secondary">
+                  Visit website
+                </ExternalLink>
               </div>
             </article>
-          ))}
-        </div>
-      </section>
 
-      <section id="links" className="links section-band">
-        <div className="section-heading">
-          <p className="eyebrow">Links</p>
-          <h2>Professional profiles and public channels.</h2>
-          <p>Connect with me across freelance, developer and social platforms.</p>
-        </div>
-        <div className="links-grid">
-          {personalLinks.map((link) => (
-            <a className="social-link-card" href={link.href} target="_blank" rel="noreferrer" key={link.href}>
-              <span className="social-link-icon" aria-hidden="true">
-                {link.mark}
+            <div className="website-grid">
+              {gridWebsites.map((site, index) => (
+                <article className="website-card" key={site.title}>
+                  <button
+                    type="button"
+                    className="website-thumb-btn"
+                    onClick={() => setLightboxIndex(index + 1)}
+                    aria-label={`Inspect ${site.title} website screenshot`}
+                  >
+                    <img src={site.image} alt={`${site.title} website screenshot`} loading="lazy" />
+                  </button>
+                  <div className="website-card-body">
+                    <h3>{site.title}</h3>
+                    <ExternalLink href={site.href}>Visit</ExternalLink>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section id="footprint" className="footprint-band section-band">
+          <div className="container">
+            <div className="section-heading">
+              <p className="kicker">Public Footprint</p>
+              <h2>Long-running technical activity across web, education and automation.</h2>
+            </div>
+
+            <div className="timeline-list">
+              {footprint.map((item) => (
+                <article className="timeline-row" key={`${item.year}-${item.title}`}>
+                  <span className="timeline-year">{item.year}</span>
+                  <div className="timeline-body">
+                    <h3>{item.title}</h3>
+                    <p>{item.text}</p>
+                    <ExternalLink href={item.href}>View source</ExternalLink>
+                  </div>
+                </article>
+              ))}
+            </div>
+
+            <div className="references-strip" aria-label="Public source references">
+              <span className="references-label">
+                <ShieldCheck size={18} aria-hidden="true" />
+                <span>Public references:</span>
               </span>
-              <span className="social-link-copy">
-                <strong>{link.label}</strong>
-                <span>{link.handle}</span>
-              </span>
-              <ArrowUpRight size={18} aria-hidden="true" />
-            </a>
-          ))}
-        </div>
-      </section>
+              {sourceLinks.map(([label, href]) => (
+                <ExternalLink key={href} href={href}>
+                  {label}
+                </ExternalLink>
+              ))}
+            </div>
+          </div>
+        </section>
 
-      <section id="contact" className="contact section-band">
-        <div>
-          <p className="eyebrow">Contact</p>
-          <h2>Available for web platforms, mobile apps and business tooling.</h2>
-          <p>
-            Send a short brief with your goals, current stack and timeline. I can help with implementation, rebuilds,
-            maintenance and technical product delivery.
-          </p>
-        </div>
-        <div className="contact-actions" aria-label="Contact methods">
-          <a href={`mailto:${email}`}>
-            <Mail size={22} aria-hidden="true" />
-            <span>{email}</span>
-          </a>
-          <a href={`tel:${internationalPhone}`}>
-            <Phone size={22} aria-hidden="true" />
-            <span>{displayPhone}</span>
-          </a>
-          <a href="https://wa.me/212611503550" target="_blank" rel="noreferrer">
-            <MessageCircle size={22} aria-hidden="true" />
-            <span>WhatsApp 0611503550</span>
-          </a>
-        </div>
-      </section>
+        <section id="contact" className="contact-band section-band">
+          <div className="container">
+            <div className="contact-grid">
+              <div>
+                <p className="kicker">Contact</p>
+                <h2>Available for web platforms, mobile apps and business tooling.</h2>
+                <p className="contact-lead">
+                  Send a short brief with your goals, current stack and timeline. I can help with implementation,
+                  rebuilds, maintenance and technical product delivery.
+                </p>
+              </div>
 
-      <section className="sources section-band" aria-label="Public source references">
-        <div className="source-heading">
-          <ShieldCheck size={22} aria-hidden="true" />
-          <h2>Public references</h2>
-        </div>
-        <div className="source-links">
-          {sourceLinks.map(([label, href]) => (
-            <ExternalLink key={href} href={href}>
-              {label}
-            </ExternalLink>
-          ))}
-        </div>
-      </section>
+              <div className="contact-methods" aria-label="Contact methods">
+                <a className="contact-method-card" href={`mailto:${email}`}>
+                  <div className="contact-method-left">
+                    <Mail size={20} aria-hidden="true" />
+                    <div className="contact-method-text">
+                      <strong>{email}</strong>
+                      <span>Direct email inquiry</span>
+                    </div>
+                  </div>
+                  <ArrowUpRight size={18} aria-hidden="true" />
+                </a>
+
+                <a className="contact-method-card" href={`tel:${internationalPhone}`}>
+                  <div className="contact-method-left">
+                    <Phone size={20} aria-hidden="true" />
+                    <div className="contact-method-text">
+                      <strong>{displayPhone}</strong>
+                      <span>Phone call</span>
+                    </div>
+                  </div>
+                  <ArrowUpRight size={18} aria-hidden="true" />
+                </a>
+
+                <a
+                  className="contact-method-card"
+                  href="https://wa.me/212611503550"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  <div className="contact-method-left">
+                    <MessageCircle size={20} aria-hidden="true" />
+                    <div className="contact-method-text">
+                      <strong>WhatsApp 0611503550</strong>
+                      <span>Quick message</span>
+                    </div>
+                  </div>
+                  <ArrowUpRight size={18} aria-hidden="true" />
+                </a>
+              </div>
+            </div>
+
+            <div className="social-section" aria-label="Professional profiles and public channels">
+              <p className="social-heading">Professional profiles and public channels</p>
+              <div className="social-row">
+                {personalLinks.map((link) => (
+                  <a className="social-tile" href={link.href} target="_blank" rel="noreferrer" key={link.href}>
+                    <div className="social-tile-left">
+                      <span className="social-mark" aria-hidden="true">
+                        {link.mark}
+                      </span>
+                      <div className="social-meta">
+                        <strong>{link.label}</strong>
+                        <span>{link.handle}</span>
+                      </div>
+                    </div>
+                    <ArrowUpRight size={16} aria-hidden="true" />
+                  </a>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
 
       <footer className="site-footer">
-        <div>
-          <strong>Jalal Stati</strong>
-          <span>PHP, Laravel, React and React Native developer</span>
-        </div>
-        <div className="footer-meta">
-          <span>
-            <MapPin size={16} aria-hidden="true" />
-            Morocco, serving remote clients
-          </span>
-          <span>
-            <Globe2 size={16} aria-hidden="true" />
-            Portfolio site
-          </span>
-          <span>
-            <Rocket size={16} aria-hidden="true" />
-            2026
-          </span>
+        <div className="container footer-inner">
+          <div className="footer-brand">
+            <strong>Jalal Stati</strong>
+            <span>PHP, Laravel, React and React Native developer</span>
+          </div>
+          <div className="footer-meta">
+            <span>
+              <MapPin size={15} aria-hidden="true" />
+              Morocco, serving remote clients
+            </span>
+            <span>
+              <Globe2 size={15} aria-hidden="true" />
+              Portfolio site · 2026
+            </span>
+          </div>
         </div>
       </footer>
-    </main>
+
+      {activeWebsite && (
+        <div
+          className="lightbox-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-label={`${activeWebsite.title} website preview`}
+          onClick={() => setLightboxIndex(null)}
+        >
+          <div className="lightbox-dialog" onClick={(event) => event.stopPropagation()}>
+            <div className="lightbox-header">
+              <div className="lightbox-title">
+                <strong>{activeWebsite.title}</strong>
+                <span>
+                  {String(lightboxIndex + 1).padStart(2, '0')} / {String(builtWebsites.length).padStart(2, '0')}
+                </span>
+              </div>
+              <div className="lightbox-controls">
+                <button
+                  type="button"
+                  className="lightbox-icon-btn"
+                  onClick={() =>
+                    setLightboxIndex((prev) => (prev === 0 ? builtWebsites.length - 1 : prev - 1))
+                  }
+                  aria-label="Previous website"
+                >
+                  <ChevronLeft size={18} aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  className="lightbox-icon-btn"
+                  onClick={() =>
+                    setLightboxIndex((prev) => (prev === builtWebsites.length - 1 ? 0 : prev + 1))
+                  }
+                  aria-label="Next website"
+                >
+                  <ChevronRight size={18} aria-hidden="true" />
+                </button>
+                <a className="lightbox-visit" href={activeWebsite.href} target="_blank" rel="noreferrer">
+                  <span>Visit website</span>
+                  <ArrowUpRight size={16} aria-hidden="true" />
+                </a>
+                <button
+                  type="button"
+                  className="lightbox-icon-btn"
+                  onClick={() => setLightboxIndex(null)}
+                  aria-label="Close preview"
+                >
+                  <X size={18} aria-hidden="true" />
+                </button>
+              </div>
+            </div>
+            <div className="lightbox-media">
+              <img src={activeWebsite.image} alt={`${activeWebsite.title} full website screenshot`} />
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
   );
 }
 
