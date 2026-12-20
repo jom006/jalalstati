@@ -15,7 +15,7 @@ import {
 
 const playStoreUrl = 'https://play.google.com/store/apps/details?id=com.jaybi.app&hl=fr';
 const bEntertainedUrl = 'https://bentertained.dk/';
-const email = 'jom006@gmail.com';
+const email = 'contact@jalalstati.com';
 const internationalPhone = '+212611503550';
 const displayPhone = '+212 611 503 550';
 
